@@ -1,0 +1,108 @@
+# Jarvis Assistant Configuration
+
+general:
+  name: "Jarvis"
+  language: "es"  # es, en
+  confirm_destructive: true
+  log_level: "INFO"
+
+audio:
+  sample_rate: 16000
+  channels: 1
+  chunk_size: 1024
+  format: "int16"
+
+  wake_word:
+    engine: "openwakeword"  # openwakeword, porcupine
+    words: ["hey_jarvis"]
+    sensitivity: 0.5
+    # Porcupine settings (if engine=porcupine)
+    porcupine_access_key: "${PORCUPINE_ACCESS_KEY}"
+
+  vad:
+    engine: "silero"  # silero, webrtc
+    threshold: 0.5
+    min_silence_ms: 800
+    max_recording_s: 30
+    pre_speech_pad_ms: 300
+
+  activation_sound: "assets/sounds/activate.wav"
+
+stt:
+  engine: "faster-whisper"
+  model_short: "tiny"       # For short commands
+  model_long: "base"        # For longer dictation
+  short_threshold_s: 5      # Seconds threshold to switch models
+  device: "cpu"             # cpu, cuda
+  compute_type: "int8"      # int8, float16, float32
+  language: null             # null = auto-detect, "es", "en"
+  beam_size: 5
+
+tts:
+  engine: "piper"  # piper, elevenlabs
+
+  piper:
+    model: "en_GB-alan-medium"
+    speed: 1.0
+    speaker_id: 0
+
+  elevenlabs:
+    voice_id: "${ELEVENLABS_VOICE_ID}"
+    model: "eleven_multilingual_v2"
+    stability: 0.5
+    similarity_boost: 0.75
+    style: 0.3
+
+router:
+  confidence_threshold: 0.7
+  claude_cli_path: "claude"    # Path to claude CLI binary
+
+  # Tier 1 — queries simples, clasificación, reformulación
+  tier1:
+    model: "haiku"
+
+  # Tier 2 — resúmenes, emails, debugging simple, scripting
+  tier2:
+    model: "sonnet"
+
+  # Tier 3 — reasoning complejo, arquitectura, análisis largo
+  tier3:
+    model: "opus"
+
+memory:
+  short_term:
+    max_interactions: 20
+
+  long_term:
+    db_path: "data/jarvis.db"
+    chromadb_path: "data/chromadb"
+    top_k: 5
+    embedding_model: "all-MiniLM-L6-v2"
+
+tools:
+  shell_timeout_s: 30
+  whitelisted_commands:
+    - "dir"
+    - "ls"
+    - "git status"
+    - "git log"
+    - "git diff"
+    - "docker ps"
+    - "docker compose"
+    - "kubectl get"
+    - "kubectl describe"
+    - "python"
+    - "node"
+    - "npm"
+    - "pip"
+
+ui:
+  enabled: true
+  overlay:
+    width: 400
+    height: 120
+    opacity: 0.85
+    position: "bottom-right"
+    theme: "dark"
+    show_subtitles: true
+    show_waveform: true

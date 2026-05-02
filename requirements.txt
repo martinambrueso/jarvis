@@ -1,0 +1,42 @@
+# Jarvis Assistant - Dependencies
+
+# Audio
+sounddevice>=0.4.6
+numpy>=1.24.0
+scipy>=1.11.0
+
+# Wake Word
+openwakeword>=0.6.0
+
+# Voice Activity Detection
+silero-vad>=5.1
+
+# Speech to Text
+faster-whisper>=1.0.0
+
+# Text to Speech
+piper-tts>=1.2.0
+
+# LLM — uses Claude CLI (must be installed: npm install -g @anthropic-ai/claude-code)
+# No Python LLM dependencies needed
+
+# Memory
+chromadb>=0.5.0
+sentence-transformers>=2.7.0
+
+# Windows Automation
+pywin32>=306
+psutil>=5.9.0
+pyautogui>=0.9.54
+keyboard>=0.13.5
+pyperclip>=1.8.2
+
+# UI
+PySide6>=6.7.0
+
+# Config
+pyyaml>=6.0
+python-dotenv>=1.0.0
+
+# Utilities
+rich>=13.0.0

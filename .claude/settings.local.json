@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(New-Item *)",
+      "PowerShell(python --version)",
+      "PowerShell(python -m venv .venv)",
+      "PowerShell(.venv\\\\Scripts\\\\pip install sounddevice numpy scipy pyyaml python-dotenv rich pyperclip psutil keyboard pyautogui)",
+      "PowerShell(.venv\\\\Scripts\\\\pip install pywin32 PySide6)",
+      "PowerShell(.venv\\\\Scripts\\\\pip install faster-whisper)",
+      "PowerShell(.venv\\\\Scripts\\\\pip install openwakeword)",
+      "PowerShell(.venv\\\\Scripts\\\\pip install chromadb sentence-transformers)",
+      "PowerShell(.venv\\\\Scripts\\\\pip install silero-vad)",
+      "PowerShell(.venv\\\\Scripts\\\\pip install piper-tts)",
+      "PowerShell(.venv\\\\Scripts\\\\python -c \"import sounddevice; import numpy; import scipy; import faster_whisper; import openwakeword; import silero_vad; import chromadb; import sentence_transformers; import torch; import PySide6; import piper; print\\('All imports OK'\\); print\\(f'torch: {torch.__version__}'\\); print\\(f'CUDA available: {torch.cuda.is_available\\(\\)}'\\)\")",
+      "PowerShell(claude *)",
+      "PowerShell(.venv\\\\Scripts\\\\python main.py 2>&1)",
+      "PowerShell(.venv\\\\Scripts\\\\python -c \"import openwakeword; print\\(dir\\(openwakeword\\)\\); from openwakeword import utils; print\\([m for m in utils.get_pretrained_model_paths\\(\\)]\\)\")",
+      "PowerShell(.venv\\\\Scripts\\\\python -c \"from openwakeword import get_pretrained_model_paths; paths = get_pretrained_model_paths\\(\\); print\\('\\\\n'.join\\(paths\\)\\)\")",
+      "PowerShell(.venv\\\\Scripts\\\\python -c \"from openwakeword.model import Model; m = Model\\(inference_framework='onnx'\\); print\\('Models:', list\\(m.models.keys\\(\\)\\)\\)\")",
+      "PowerShell(.venv\\\\Scripts\\\\python -c \"from openwakeword import utils; print\\([x for x in dir\\(utils\\) if 'download' in x.lower\\(\\)]\\)\")",
+      "PowerShell(.venv\\\\Scripts\\\\python -c \"from openwakeword.utils import download_models; download_models\\(\\)\")",
+      "PowerShell(Get-Process *)",
+      "PowerShell(Stop-Process *)",
+      "Bash(.venv\\\\Scripts\\\\python main.py)",
+      "Bash(findstr /V \"CategoryInfo FullyQualifiedErrorId\")",
+      "Bash(cmd /c \".venv\\\\Scripts\\\\python main.py 2>&1\")",
+      "Bash(bash -c \".venv/Scripts/python main.py 2>&1\")",
+      "PowerShell(.venv\\\\Scripts\\\\python -c \"import sounddevice as sd; devices = sd.query_devices\\(\\); [print\\(f'  [{i}] {d[chr\\(110\\)+chr\\(97\\)+chr\\(109\\)+chr\\(101\\)]}  in={d[chr\\(109\\)+chr\\(97\\)+chr\\(120\\)+chr\\(95\\)+chr\\(105\\)+chr\\(110\\)+chr\\(112\\)+chr\\(117\\)+chr\\(116\\)+chr\\(95\\)+chr\\(99\\)+chr\\(104\\)+chr\\(97\\)+chr\\(110\\)+chr\\(110\\)+chr\\(101\\)+chr\\(108\\)+chr\\(115\\)]}'\\) for i, d in enumerate\\(devices\\) if d['max_input_channels'] > 0]\")"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "supabase"
+  ]
+}
