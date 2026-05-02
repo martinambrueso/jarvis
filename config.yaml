@@ -9,13 +9,13 @@ general:
 audio:
   sample_rate: 16000
   channels: 1
-  chunk_size: 1024
+  chunk_size: 1280
   format: "int16"
 
   wake_word:
     engine: "openwakeword"  # openwakeword, porcupine
-    words: ["hey_jarvis"]
-    sensitivity: 0.5
+    words: ["alexa"]
+    sensitivity: 0.1
     # Porcupine settings (if engine=porcupine)
     porcupine_access_key: "${PORCUPINE_ACCESS_KEY}"
 
@@ -35,14 +35,14 @@ stt:
   short_threshold_s: 5      # Seconds threshold to switch models
   device: "cpu"             # cpu, cuda
   compute_type: "int8"      # int8, float16, float32
-  language: null             # null = auto-detect, "es", "en"
+  language: "es"
   beam_size: 5
 
 tts:
   engine: "piper"  # piper, elevenlabs
 
   piper:
-    model: "en_GB-alan-medium"
+    model: "assets/models/es_MX-claude-high.onnx"
     speed: 1.0
     speaker_id: 0
 
@@ -68,6 +68,15 @@ router:
   # Tier 3 — reasoning complejo, arquitectura, análisis largo
   tier3:
     model: "opus"
+
+  allowed_tools:
+    - "Read"
+    - "Write"
+    - "Edit"
+    - "Bash"
+    - "PowerShell"
+    - "Glob"
+    - "Grep"
 
 memory:
   short_term:

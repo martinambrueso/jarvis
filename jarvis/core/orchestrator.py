@@ -49,6 +49,7 @@ class Orchestrator:
 
     async def _on_wake_word(self, event: Event):
         log.info("Wake word detected!")
+        self.wake.pause()
         self._notify_ui("status", "listening")
         self.player.play_activation()
         await self.recorder.start_recording()
@@ -65,35 +66,43 @@ class Orchestrator:
             self._notify_ui("subtitle", f"Vos: {text}")
             await self.bus.publish(Event(EventType.TRANSCRIPTION_READY, data=text))
         else:
-            log.info("Empty transcription, returning to listening")
+            log.info("No follow-up detected, returning to wake word mode")
             self._notify_ui("status", "idle")
+            self.wake.resume()
 
     async def _on_transcription(self, event: Event):
         user_text = event.data
 
-        intent = self.intent_parser.parse(user_text)
+        try:
+            intent = self.intent_parser.parse(user_text)
 
-        if intent:
-            log.info("Tier 0 intent matched: %s", intent.name)
-            result = await self.tools.execute(intent)
-            response_text = result.message
-        else:
-            context = self.short_memory.get_context()
-            relevant = self.long_memory.search(user_text)
-            response_text = await self.model_router.route(user_text, context, relevant)
+            if intent:
+                log.info("Tier 0 intent matched: %s", intent.name)
+                result = await self.tools.execute(intent)
+                response_text = result.message
+            else:
+                context = self.short_memory.get_context()
+                relevant = self.long_memory.search(user_text)
+                response_text = await self.model_router.route(user_text, context, relevant)
 
-        self.short_memory.add("user", user_text)
-        self.short_memory.add("assistant", response_text)
-        self.long_memory.store_interaction(user_text, response_text)
+            self.short_memory.add("user", user_text)
+            self.short_memory.add("assistant", response_text)
+            self.long_memory.store_interaction(user_text, response_text)
 
-        log.info("Response: %s", response_text)
-        self._notify_ui("subtitle", f"Jarvis: {response_text}")
-        self._notify_ui("status", "speaking")
+            log.info("Response: %s", response_text)
+            self._notify_ui("subtitle", f"Jarvis: {response_text}")
+            self._notify_ui("status", "speaking")
 
-        await self.synthesizer.speak(response_text)
+            await self.synthesizer.speak(response_text)
+            await self.bus.publish(Event(EventType.TTS_FINISHED))
 
-        self._notify_ui("status", "idle")
-        await self.bus.publish(Event(EventType.TTS_FINISHED))
+            log.info("Listening for follow-up (no wake word needed)...")
+            self._notify_ui("status", "listening")
+            await self.recorder.start_recording()
+        except Exception:
+            log.exception("Error processing transcription")
+            self._notify_ui("status", "idle")
+            self.wake.resume()
 
     async def _on_shutdown(self, event: Event):
         log.info("Shutting down orchestrator")

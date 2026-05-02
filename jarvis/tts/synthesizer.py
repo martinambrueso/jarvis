@@ -43,26 +43,26 @@ class Synthesizer:
             if self._tts is None:
                 self._init_piper()
 
+            from piper.voice import SynthesisConfig
+
             speed = self.config.get("tts.piper.speed", 1.0)
             speaker_id = self.config.get("tts.piper.speaker_id", 0)
 
-            buf = io.BytesIO()
-            with wave.open(buf, "wb") as wav:
-                self._tts.synthesize(
-                    text,
-                    wav,
-                    length_scale=1.0 / speed,
-                    speaker_id=speaker_id,
-                )
+            syn_config = SynthesisConfig(
+                speaker_id=speaker_id,
+                length_scale=1.0 / speed,
+            )
 
-            buf.seek(0)
-            with wave.open(buf, "rb") as wav:
-                sr = wav.getframerate()
-                frames = wav.readframes(wav.getnframes())
-                audio = np.frombuffer(frames, dtype=np.int16)
+            chunks = []
+            sr = 16000
+            for audio_chunk in self._tts.synthesize(text, syn_config=syn_config):
+                chunks.append(audio_chunk.audio_int16_array)
+                sr = audio_chunk.sample_rate
 
-            sd.play(audio, sr)
-            sd.wait()
+            if chunks:
+                audio = np.concatenate(chunks)
+                sd.play(audio, sr)
+                sd.wait()
         except Exception:
             log.exception("Piper TTS failed")
 

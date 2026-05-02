@@ -25,7 +25,14 @@
       "Bash(findstr /V \"CategoryInfo FullyQualifiedErrorId\")",
       "Bash(cmd /c \".venv\\\\Scripts\\\\python main.py 2>&1\")",
       "Bash(bash -c \".venv/Scripts/python main.py 2>&1\")",
-      "PowerShell(.venv\\\\Scripts\\\\python -c \"import sounddevice as sd; devices = sd.query_devices\\(\\); [print\\(f'  [{i}] {d[chr\\(110\\)+chr\\(97\\)+chr\\(109\\)+chr\\(101\\)]}  in={d[chr\\(109\\)+chr\\(97\\)+chr\\(120\\)+chr\\(95\\)+chr\\(105\\)+chr\\(110\\)+chr\\(112\\)+chr\\(117\\)+chr\\(116\\)+chr\\(95\\)+chr\\(99\\)+chr\\(104\\)+chr\\(97\\)+chr\\(110\\)+chr\\(110\\)+chr\\(101\\)+chr\\(108\\)+chr\\(115\\)]}'\\) for i, d in enumerate\\(devices\\) if d['max_input_channels'] > 0]\")"
+      "PowerShell(.venv\\\\Scripts\\\\python -c \"import sounddevice as sd; devices = sd.query_devices\\(\\); [print\\(f'  [{i}] {d[chr\\(110\\)+chr\\(97\\)+chr\\(109\\)+chr\\(101\\)]}  in={d[chr\\(109\\)+chr\\(97\\)+chr\\(120\\)+chr\\(95\\)+chr\\(105\\)+chr\\(110\\)+chr\\(112\\)+chr\\(117\\)+chr\\(116\\)+chr\\(95\\)+chr\\(99\\)+chr\\(104\\)+chr\\(97\\)+chr\\(110\\)+chr\\(110\\)+chr\\(101\\)+chr\\(108\\)+chr\\(115\\)]}'\\) for i, d in enumerate\\(devices\\) if d['max_input_channels'] > 0]\")",
+      "PowerShell(Get-Command *)",
+      "PowerShell(.venv\\\\Scripts\\\\python -c \"from piper.voice import PiperVoice, SynthesisConfig; help\\(SynthesisConfig\\)\" 2>&1 | Select-Object -First 30)",
+      "Read(//mnt/c/Users/mambrues/Desktop/personal/**)",
+      "Bash(.venv/Scripts/python main.py)",
+      "WebSearch",
+      "WebFetch(domain:github.com)",
+      "Bash(.venv/Scripts/python -c \"import subprocess; r = subprocess.run\\(['claude', '--help'], capture_output=True, text=True, shell=True\\); print\\(r.stdout[:3000]\\)\")"
     ]
   },
   "enableAllProjectMcpServers": true,

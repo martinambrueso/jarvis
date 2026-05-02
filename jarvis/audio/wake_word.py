@@ -20,6 +20,15 @@ class WakeWordDetector:
         self._sample_rate = config.get("audio.sample_rate", 16000)
         self._chunk_size = config.get("audio.chunk_size", 1024)
         self._detector = None
+        self._paused = False
+
+    def pause(self):
+        self._paused = True
+
+    def resume(self):
+        self._paused = False
+        if self._detector and self._engine != "porcupine":
+            self._detector.reset()
 
     def _init_openwakeword(self):
         from openwakeword.model import Model
@@ -72,6 +81,9 @@ class WakeWordDetector:
                 try:
                     chunk = await asyncio.wait_for(audio_queue.get(), timeout=0.5)
                 except asyncio.TimeoutError:
+                    continue
+
+                if self._paused:
                     continue
 
                 detected = await loop.run_in_executor(None, self._detect, chunk)

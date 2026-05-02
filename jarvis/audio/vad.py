@@ -27,9 +27,14 @@ class VoiceActivityDetector:
             self.initialize()
 
         samples = audio_chunk.flatten().astype(np.float32) / 32768.0
-        tensor = torch.from_numpy(samples)
-        confidence = self._model(tensor, self._sample_rate).item()
-        return confidence > self._threshold
+        vad_chunk = 512 if self._sample_rate == 16000 else 256
+        max_conf = 0.0
+        for i in range(0, len(samples) - vad_chunk + 1, vad_chunk):
+            tensor = torch.from_numpy(samples[i:i + vad_chunk])
+            conf = self._model(tensor, self._sample_rate).item()
+            if conf > max_conf:
+                max_conf = conf
+        return max_conf > self._threshold
 
     def reset(self):
         if self._model is not None:

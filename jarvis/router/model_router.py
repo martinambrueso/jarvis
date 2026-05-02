@@ -14,7 +14,8 @@ Características:
 - Podés responder en español o inglés según el usuario
 - Si te piden expandir, dás más detalle
 - Nunca inventés información que no tenés
-- Respondé SOLO con el texto de la respuesta, sin prefijos ni markdown"""
+- Tenés acceso a herramientas: podés crear archivos, editar código, ejecutar comandos, leer archivos, etc. Usá las herramientas cuando el usuario te pida hacer algo concreto.
+- Tu respuesta final se va a leer en voz alta por TTS, así que respondé SOLO con texto plano, sin markdown, sin bloques de código, sin prefijos. Si creaste archivos o ejecutaste algo, resumí brevemente qué hiciste y dónde."""
 
 
 class ModelRouter:
@@ -23,6 +24,9 @@ class ModelRouter:
         self.classifier = ComplexityClassifier(config)
         self._threshold = config.get("router.confidence_threshold", 0.7)
         self._claude_path = config.get("router.claude_cli_path", "claude")
+        self._allowed_tools = config.get("router.allowed_tools", [
+            "Read", "Write", "Edit", "Bash", "PowerShell", "Glob", "Grep",
+        ])
 
     async def route(self, text: str, context: list[dict], relevant_memories: list[str]) -> str:
         tier, confidence = self.classifier.classify(text)
@@ -79,22 +83,24 @@ class ModelRouter:
     async def _call_claude_cli(self, model: str, prompt: str) -> str:
         log.info("Calling Claude CLI (model=%s)", model)
 
-        cmd = [
-            self._claude_path,
-            "-p", prompt,
-            "--model", model,
-            "--output-format", "text",
-        ]
+        tools_str = " ".join(self._allowed_tools)
+        cmd = (
+            f'"{self._claude_path}" -p --model {model}'
+            f' --output-format text --allowedTools {tools_str}'
+        )
 
-        process = await asyncio.create_subprocess_exec(
-            *cmd,
+        process = await asyncio.create_subprocess_shell(
+            cmd,
+            stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
         )
 
+        timeout = 120 if model == "opus" else 90
+
         stdout, stderr = await asyncio.wait_for(
-            process.communicate(),
-            timeout=60,
+            process.communicate(input=prompt.encode("utf-8")),
+            timeout=timeout,
         )
 
         if process.returncode != 0:
